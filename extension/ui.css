@@ -82,6 +82,8 @@ button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:2px solid var(--target);outline-offset:1px}
 .actions{display:flex;flex-wrap:wrap;gap:6px}
 .actions button{flex:1}
+.req .actions button.buy{flex-basis:100%}
+#total,.rows b,#v-hist b,.robux,.price,.money i{direction:ltr;unicode-bidi:isolate}
 
 .rows .split{padding:5px 8px;border-radius:7px}
 .rows .split.good{background:color-mix(in srgb,var(--buy) 16%,transparent);color:inherit}
