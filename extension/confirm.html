@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Limited Hunter</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="confirm">
+<header>
+  <img src="icons/icon48.png" alt="">
+  <b data-t="cTitle"></b>
+  <span id="dry" class="badge" data-t="dryBadge" hidden></span>
+</header>
+<main>
+  <span class="scope"><img id="img" alt=""></span>
+  <h1 id="name"></h1>
+  <div id="price" class="price num"></div>
+  <p id="vs"></p>
+  <p id="detail" class="muted"></p>
+  <progress id="left" max="45" value="45"></progress>
+  <p id="msg" class="warn" role="alert"></p>
+  <button type="button" id="yes" class="buy" disabled></button>
+  <button type="button" id="no" data-t="cSkip"></button>
+</main>
+<script src="i18n.js"></script>
+<script src="confirm.js"></script>
+</body>
+</html>
