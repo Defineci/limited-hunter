@@ -1,5 +1,7 @@
 // STR, LANGS, t, fmt, lang and loadLang come from i18n.js
 STR.tabHome = ["Home","Ana menü","Inicio","Início","Accueil","Start","Главная","Beranda","主页","الرئيسية"];
+// Arabic is right-to-left: keep "95 R$" from being shown as "$R 95".
+for (const row of Object.values(STR)) row[9] = row[9].replace(/(\{\w+\} )?R\$/g, "\u2066$&\u2069");
 
 const $ = (s) => document.querySelector(s);
 const send = (m) => chrome.runtime.sendMessage(m);
@@ -175,7 +177,11 @@ function chart(points, limit, lowest) {
     limit && svg("line", { x1: 0, x2: W, y1: y(limit), y2: y(limit), class: "limit" }),
     lowest && svg("circle", { cx: W - 5, cy: y(lowest), r: 4.5, class: "dot" }));
 }
-const typedLimit = () => num($("#price").value) || reqs[item.id]?.maxPrice || null;
+// An open request's limit wins over whatever is still typed in the hidden form.
+function typedLimit() {
+  const r = reqs[item.id];
+  return (r && r.status !== "done" && r.maxPrice) || num($("#price").value) || null;
+}
 
 function renderProduct() {
   const limit = typedLimit();
@@ -203,7 +209,7 @@ function renderListings() {
 }
 function renderChips() {
   const chip = (textContent, value) => value >= 1 && el("button", { type: "button", textContent, onclick: () => { $("#price").value = fmt(Math.floor(value)); totals(); } });
-  $("#chips").replaceChildren(...[chip(t("lowest"), item.lowest), chip(t("average") + " −10%", item.rap * 0.9), chip(t("average") + " −20%", item.rap * 0.8)].filter(Boolean));
+  $("#chips").replaceChildren(...[chip(t("lowest"), item.lowest), chip(t("average") + " \u2066−10%\u2069", item.rap * 0.9), chip(t("average") + " \u2066−20%\u2069", item.rap * 0.8)].filter(Boolean));
 }
 function formatMoney(input) {
   const value = num(input.value);
@@ -286,7 +292,7 @@ async function paint() {
     if (mine?.checked && (mine.status === "active" || mine.status === "waiting")) Object.assign(item, { lowest: mine.low, top: mine.top });
     totals();
   }
-  paintHistory(store.history || []);
+  if (view === "hist") paintHistory(store.history || []);
   paintSettings(store);
   tickAgo();
 }
