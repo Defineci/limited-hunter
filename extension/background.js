@@ -96,6 +96,7 @@ async function purchase(r, offer) {
     if (res.status >= 500) return { state: "unknown" };
     if (!res.ok) return { state: "no", why: "HTTP " + res.status };
     const j = await res.json();
+    if (j.pending) return { state: "unknown" }; // may still complete later
     if (j.purchased === true) return { state: "ok" };
     if (j.purchased === false) return { state: "no", why: j.errorMessage || j.purchaseResult || "Roblox" };
     return { state: "unknown" };
@@ -225,7 +226,7 @@ async function doBuy({ id, uid }, offer, token) {
 
 async function addHistory(entry) {
   const { history = [] } = await local.get("history");
-  await local.set({ history: [{ ...entry, time: Date.now() }, ...history].slice(0, 50) });
+  await local.set({ history: [{ ...entry, time: Date.now() }, ...history].slice(0, 500) });
 }
 
 // ---------- confirmation window ----------
@@ -234,7 +235,7 @@ async function ask(r, offer) {
   const claimed = await withReqs((q) => {
     const x = q[r.id];
     if (x?.uid !== r.uid || x.status !== "active") return false;
-    Object.assign(x, { status: "waiting", pending: { offer, token, expires: Date.now() + ASK_MS } });
+    Object.assign(x, { status: "waiting", note: null, pending: { offer, token, expires: Date.now() + ASK_MS } });
     return true;
   });
   if (!claimed) return;
@@ -509,7 +510,10 @@ chrome.runtime.onMessage.addListener((m, sender, respond) => {
 chrome.notifications.onClicked.addListener(async (nid) => {
   chrome.notifications.clear(nid);
   const r = (await getReqs())[nid.split(":")[1]];
-  if (nid.startsWith("ask:") && r?.pending?.windowId) chrome.windows.update(r.pending.windowId, { focused: true }).catch(() => {});
+  if (!nid.startsWith("ask:") || !r?.pending) return;
+  const reopen = () => chrome.windows.create({ url: `confirm.html?id=${r.id}&t=${r.pending.token}`, type: "popup", width: 380, height: 640 });
+  if (r.pending.windowId) chrome.windows.update(r.pending.windowId, { focused: true }).catch(reopen);
+  else reopen();
 });
 chrome.windows.onRemoved.addListener(async (windowId) => {
   await ready;
