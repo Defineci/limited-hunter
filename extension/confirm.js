@@ -1,6 +1,8 @@
 // The window that asks before a purchase. STR, t, fmt, lang and loadLang come from i18n.js
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
+// Arabic is right-to-left: keep "95 R$" from being shown as "$R 95".
+for (const row of Object.values(STR)) row[9] = row[9].replace(/(\{\w+\} )?R\$/g, "\u2066$&\u2069");
 
 (async () => {
   await loadLang();
@@ -26,7 +28,7 @@ const q = new URLSearchParams(location.search);
   $("#price").textContent = fmt(offer.price) + " R$";
   if (r.rap) {
     const diff = Math.round((offer.price / r.rap - 1) * 100);
-    $("#vs").textContent = t("vsAvg", { n: (diff > 0 ? "+" : "") + diff });
+    $("#vs").textContent = t("vsAvg", { n: (diff > 0 ? "+" : "") + diff }).replace(/%([+-])/, "$1%"); // Turkish: -%24
     $("#vs").className = diff <= 0 ? "good" : "warn";
   }
   $("#detail").textContent = t("cDetail", { n: r.bought + 1, q: r.qty, price: fmt(r.maxPrice) }) + (offer.serialNumber ? ` #${offer.serialNumber}` : "");
