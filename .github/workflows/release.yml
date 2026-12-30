@@ -1,0 +1,47 @@
+name: Release
+# When manifest.json has a version that has no release yet, publish it, then try the installer on Windows.
+on:
+  push:
+    branches: [main]
+    paths: ["extension/**", "scripts/**", "windows/**", "test/**", ".github/workflows/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Safety tests
+        run: node test/safety.js
+      - name: Create icons if missing
+        run: |
+          if [ ! -f extension/icons/icon128.png ]; then
+            pip install pillow && python scripts/make_icons.py
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add extension/icons && git commit -m "chore: icons" && git push
+          fi
+      - name: Publish release
+        run: |
+          V="$(jq -r .version extension/manifest.json)"
+          if gh release view "v$V" >/dev/null 2>&1; then exit 0; fi
+          (cd extension && zip -r ../limited-hunter.zip .)
+          echo "$V" > version.txt
+          gh release create "v$V" limited-hunter.zip version.txt windows/update.cmd windows/LimitedHunter-Setup.cmd \
+            --target "$(git rev-parse HEAD)" --title "v$V" --generate-notes
+  test-installer:
+    needs: release
+    runs-on: windows-latest
+    steps:
+      - shell: cmd
+        run: |
+          curl.exe -fsSL -o setup.cmd https://github.com/${{ github.repository }}/releases/latest/download/LimitedHunter-Setup.cmd
+          call setup.cmd < nul
+          if not exist "%USERPROFILE%\LimitedHunter\extension\manifest.json" exit /b 1
+          del "%USERPROFILE%\LimitedHunter\extension\manifest.json"
+          conhost.exe --headless cmd.exe /c "%USERPROFILE%\LimitedHunter\update.cmd"
+          ping -n 30 127.0.0.1 >nul
+          if not exist "%USERPROFILE%\LimitedHunter\extension\manifest.json" exit /b 1
