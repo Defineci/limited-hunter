@@ -41,12 +41,27 @@ jobs:
     needs: release
     runs-on: windows-latest
     steps:
-      - shell: cmd
+      - name: Install, then let the hidden updater repair a deleted file
+        shell: pwsh
         run: |
+          $ErrorActionPreference = 'Continue'
+          $log = @()
           curl.exe -fsSL -o setup.cmd https://github.com/${{ github.repository }}/releases/latest/download/LimitedHunter-Setup.cmd
-          call setup.cmd < nul
-          if not exist "%USERPROFILE%\LimitedHunter\extension\manifest.json" (echo ::error::setup did not install the files & exit /b 1)
-          del "%USERPROFILE%\LimitedHunter\extension\manifest.json"
-          conhost.exe --headless cmd.exe /c "%USERPROFILE%\LimitedHunter\update.cmd"
-          ping -n 30 127.0.0.1 >nul
-          if not exist "%USERPROFILE%\LimitedHunter\extension\manifest.json" (echo ::error::hidden update did not restore the files & exit /b 1)
+          $log += "download=$LASTEXITCODE"
+          $out = cmd /c "setup.cmd < nul 2>&1"
+          $log += "setup=$LASTEXITCODE"
+          $log += $out | Where-Object { $_ } | Select-Object -Last 8
+          $manifest = "$env:USERPROFILE\LimitedHunter\extension\manifest.json"
+          $installed = Test-Path $manifest
+          $log += "installed=$installed"
+          schtasks /query /tn LimitedHunterUpdate | Out-Null
+          $task = $LASTEXITCODE -eq 0
+          $log += "task=$task"
+          Remove-Item $manifest -ErrorAction SilentlyContinue
+          Start-Process conhost.exe -ArgumentList "--headless cmd.exe /c $env:USERPROFILE\LimitedHunter\update.cmd"
+          Start-Sleep 30
+          $restored = Test-Path $manifest
+          $log += "restored=$restored"
+          Write-Output ("::notice::" + ($log -join '%0A'))
+          if ($installed -and $task -and $restored) { exit 0 }
+          exit 1
