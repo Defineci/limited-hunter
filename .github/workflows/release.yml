@@ -13,9 +13,14 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
       - name: Safety tests
-        run: node test/safety.js
+        run: |
+          node test/safety.js > /tmp/test.log 2>&1 || { cat /tmp/test.log; grep -v '^PASS' /tmp/test.log | head -8 | sed 's/^/::error::/'; exit 1; }
+          cat /tmp/test.log
       - name: Create icons if missing
         run: |
           if [ ! -f extension/icons/icon128.png ]; then
@@ -40,8 +45,8 @@ jobs:
         run: |
           curl.exe -fsSL -o setup.cmd https://github.com/${{ github.repository }}/releases/latest/download/LimitedHunter-Setup.cmd
           call setup.cmd < nul
-          if not exist "%USERPROFILE%\LimitedHunter\extension\manifest.json" exit /b 1
+          if not exist "%USERPROFILE%\LimitedHunter\extension\manifest.json" (echo ::error::setup did not install the files & exit /b 1)
           del "%USERPROFILE%\LimitedHunter\extension\manifest.json"
           conhost.exe --headless cmd.exe /c "%USERPROFILE%\LimitedHunter\update.cmd"
           ping -n 30 127.0.0.1 >nul
-          if not exist "%USERPROFILE%\LimitedHunter\extension\manifest.json" exit /b 1
+          if not exist "%USERPROFILE%\LimitedHunter\extension\manifest.json" (echo ::error::hidden update did not restore the files & exit /b 1)
