@@ -1,0 +1,25 @@
+name: Promote dev to main (one-off)
+on:
+  push:
+    branches: [dev]
+    paths: [".github/workflows/promote.yml"]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: |
+          git checkout origin/dev -- . ':(exclude).github'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Limited Hunter 1.0.0"
+          git push origin main
+          gh workflow run release.yml --ref main
