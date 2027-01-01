@@ -22,7 +22,7 @@ function world({ settings = {}, session = {} } = {}) {
       const [status, body, headers] = w.buyReply();
       return res(status, body, headers);
     }
-    if (url.includes("/resellers")) return res(200, { data: [{ price: w.price, seller: { sellerId: 55, sellerType: "User" }, collectibleItemInstanceId: "i" + w.n++, collectibleProductId: "p" }] });
+    if (url.includes("/resellers")) return res(200, { data: [{ price: w.price, seller: { sellerId: 55, sellerType: "User", name: "seller" }, collectibleItemInstanceId: w.fixed || "i" + w.n++, collectibleProductId: "p" }] });
     if (url.includes("resale-data")) return res(200, { recentAveragePrice: 100, priceDataPoints: [] });
     if (url.includes("authenticated")) return res(200, { id: w.userId });
     if (url.includes("/currency")) return res(200, { robux: w.robux });
@@ -44,11 +44,13 @@ function world({ settings = {}, session = {} } = {}) {
   ctx.importScripts = (...files) => files.forEach(load);
   load("background.js");
   w.ctx = ctx;
+  w.history = () => local.d.history || [];
   w.send = (m) => new Promise((done) => w.onMessage(m, { id: "x" }, done));
   w.req = () => sess.d.reqs?.["1"];
-  w.wait = () => new Promise((done) => setTimeout(done, 250));
+  w.wait = () => new Promise((done) => setTimeout(done, 600)); // busy CI machines can stall
   w.create = (p = {}) => w.send({ type: "create", id: "1", maxPrice: 100, qty: 2, mode: "auto", ...p });
   w.confirm = (token = w.req().pending.token) => w.send({ type: "confirm", id: "1", token, ok: true });
+  w.buyNow = (p = {}) => w.send({ type: "buyNow", assetId: "1", cid: "cid", instanceId: "z", price: 90, name: "Test", img: "", dry: false, ...p });
   w.stop = () => w.send({ type: "removeAll" });
   return w;
 }
@@ -56,7 +58,8 @@ function world({ settings = {}, session = {} } = {}) {
 const tests = {
   async "never buys more than asked"() {
     const w = world(); await w.create(); await w.wait();
-    assert.equal(w.posts.length, 2); assert.equal(w.req().status, "done"); assert.equal(w.req().spent, 180);
+    assert.equal(w.posts.length, 2, `${w.posts.length} purchases, request: ${JSON.stringify(w.req())}`);
+    assert.equal(w.req().status, "done"); assert.equal(w.req().spent, 180);
   },
   async "never buys above the limit"() {
     const w = world(); w.price = 101; await w.create(); await w.wait();
@@ -116,6 +119,21 @@ const tests = {
   async "worker stopped during a purchase counts as bought"() {
     const w = world({ session: { reqs: { 1: { id: "1", uid: "u", status: "buying", inflight: 90, bought: 0, spent: 0, qty: 2 } } } });
     await w.wait(); assert.equal(w.req().bought, 1); assert.equal(w.req().status, "paused");
+  },
+  async "buy button: only the listing that was shown, and only once"() {
+    const w = world(); w.fixed = "z";
+    assert.ok((await w.buyNow({ price: 80 })).error); assert.equal(w.posts.length, 0);
+    const [a, b] = await Promise.all([w.buyNow(), w.buyNow()]);
+    assert.equal(w.posts.length, 1); assert.ok(a.bought); assert.ok(b.error); assert.equal(w.history().length, 1);
+  },
+  async "buy button spends nothing in test mode"() {
+    const a = world({ settings: { dryRun: true } }); a.fixed = "z"; assert.ok((await a.buyNow()).dry);
+    const b = world(); b.fixed = "z"; assert.ok((await b.buyNow({ dry: true })).dry);
+    assert.equal(a.posts.length + b.posts.length, 0);
+  },
+  async "buy button keeps the reserve"() {
+    const w = world({ settings: { reserve: 950 } }); w.fixed = "z";
+    assert.ok((await w.buyNow()).error); assert.equal(w.posts.length, 0);
   },
   async "every text exists in 10 languages with the same placeholders"() {
     const w = world();

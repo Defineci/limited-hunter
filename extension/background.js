@@ -1,5 +1,6 @@
-// The only code that spends Robux is doBuy(). Requests live in storage.session: closing the browser cancels them.
-importScripts("config.js", "i18n.js");
+// The only code that spends Robux: doBuy() for requests and buyNow() for a listing bought by hand.
+// Requests live in storage.session: closing the browser cancels them.
+importScripts("config.js", "i18n.js", "i18n-ui.js");
 
 const DEFAULTS = { dryRun: true, reserve: 0, interval: 2, sound: true, lang: "auto" };
 const ASK_MS = 45000, MAX_QTY = 50, SNOOZE_MS = 120000, FOREVER = 9e15;
@@ -51,7 +52,21 @@ async function getResellers(cid) {
     .filter((o) => Number.isInteger(o.price) && o.price > 0 && o.seller && o.collectibleItemInstanceId && o.collectibleProductId)
     .sort((a, b) => a.price - b.price);
 }
-const brief = (list) => list.slice(0, 5).map((o) => ({ price: o.price, serial: o.serialNumber ?? null }));
+const brief = (list) => list.slice(0, 10).map((o) => ({
+  id: o.collectibleItemInstanceId, price: o.price, serial: o.serialNumber ?? null,
+  sellerId: o.seller.sellerId, seller: String(o.seller.name || o.seller.sellerId),
+}));
+
+// Seller pictures, remembered while the worker lives.
+const faces = {};
+async function avatars(ids = []) {
+  const need = ids.filter((id) => Number.isSafeInteger(id) && !faces[id]).slice(0, 50);
+  if (need.length) {
+    const j = await getJson(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${need.join(",")}&size=48x48&format=Png&isCircular=true`).catch(() => null);
+    for (const d of j?.data || []) if (d.imageUrl) faces[d.targetId] = d.imageUrl;
+  }
+  return { urls: Object.fromEntries(ids.filter((id) => faces[id]).map((id) => [id, faces[id]])) };
+}
 
 let csrf = "";
 function post(url, body) {
@@ -149,12 +164,14 @@ function countUnknown(x) {
 }
 
 // ---------- buying ----------
+// One purchase at a time, so balance checks stay true.
 let queue = Promise.resolve();
-function buy(r, offer, token) {
-  const run = queue.then(() => doBuy(r, offer, token));
+function queued(fn) {
+  const run = queue.then(fn);
   queue = run.catch(() => {});
   return run;
 }
+const buy = (r, offer, token) => queued(() => doBuy(r, offer, token));
 
 async function doBuy({ id, uid }, offer, token) {
   const st = await settings();
@@ -183,7 +200,7 @@ async function doBuy({ id, uid }, offer, token) {
     const res = await purchase(r, offer);
     if (res.state === "unknown") {
       await withReqs((q) => { if (q[id]?.uid === uid) countUnknown(q[id]); });
-      await addHistory({ id, name: r.name, price: offer.price, unknown: true });
+      await addHistory({ id, name: r.name, img: r.img, price: offer.price, unknown: true });
       await say("unknown:" + id, "tStopped", {}, r.name, { k: "nUnknown" });
       return { error: { k: "nUnknown" } };
     }
@@ -218,10 +235,43 @@ async function doBuy({ id, uid }, offer, token) {
     x.skip[offerKey(offer)] = FOREVER;
     x.status = x.bought >= x.qty ? "done" : "active";
   });
-  await addHistory({ id, name: r.name, price: offer.price, dry: r.dry });
+  await addHistory({ id, name: r.name, img: r.img, price: offer.price, dry: r.dry });
   await loadLang();
   await say("ok:" + Date.now(), r.dry ? "tDry" : "tBought", {}, `${r.name} — ${fmt(offer.price)} R$`);
   return { ok: true };
+}
+
+// One listing picked by hand in the popup (after its own confirmation dialog).
+const sent = new Set();
+async function buyNow(m) {
+  const st = await settings();
+  const [list, me] = await Promise.all([getResellers(m.cid), getMe()]);
+  // It must still be the same copy at the same price that the dialog showed.
+  const offer = list.find((o) => o.collectibleItemInstanceId === m.instanceId && o.price === m.price);
+  if (!offer || sent.has(offerKey(offer))) return { error: { k: "eGone" } };
+  if (offer.seller.sellerId === me.id) return { error: { k: "eOwn" } };
+  const entry = { id: String(m.assetId), name: String(m.name), img: String(m.img || ""), price: offer.price };
+  // Real money only if the dialog said so AND test mode is still off.
+  if (m.dry !== false || st.dryRun) {
+    await addHistory({ ...entry, dry: true });
+    return { ok: true, bought: true, dry: true };
+  }
+  if (st.reserve > 0 && (await getRobux(me.id)) - offer.price < st.reserve) return { error: { k: "nReserve", p: { v: st.reserve } } };
+  sent.add(offerKey(offer));
+  const res = await purchase({ cid: m.cid, userId: me.id }, offer);
+  if (res.state === "ok") {
+    await addHistory(entry);
+    return { ok: true, bought: true };
+  }
+  if (res.state === "unknown") {
+    await addHistory({ ...entry, unknown: true });
+    return { error: { k: "nUnsure" } };
+  }
+  sent.delete(offerKey(offer)); // Roblox said no: nothing was spent
+  if (res.state === "auth") return { error: { k: "eLogin" } };
+  if (res.state === "challenge") return { error: { k: "nVerify" } };
+  if (res.state === "rate") return { error: { k: "eRate", p: { s: 15 } } };
+  return { error: { k: "nFail", p: { why: res.why } } };
 }
 
 async function addHistory(entry) {
@@ -322,7 +372,7 @@ async function info(id) {
     .map((p) => [Date.parse(p.date), p.value])
     .filter((p) => p[0] && p[1] > 0)
     .sort((a, b) => a[0] - b[0])
-    .slice(-90);
+    .slice(-180);
   return {
     id, cid, limited, name: d.name, img: thumb?.data?.[0]?.imageUrl || "", userId: user.id, robux, points,
     lowest: list?.[0]?.price ?? (d.lowestResalePrice || null), top: list ? brief(list) : [], rap: sales?.recentAveragePrice || null,
@@ -378,10 +428,12 @@ async function saveSettings(m) {
 
 async function handle(m) {
   if (m.type === "info") return info(m.id);
+  if (m.type === "avatars") return avatars(m.ids);
   if (m.type === "peek") {
     const list = await getResellers(m.cid);
     return { top: brief(list), lowest: list[0]?.price ?? null };
   }
+  if (m.type === "buyNow") return queued(() => buyNow(m));
   if (m.type === "create") await create(m);
   if (m.type === "edit") await edit(m);
   if (m.type === "pause") {

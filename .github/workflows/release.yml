@@ -21,13 +21,15 @@ jobs:
         run: |
           node test/safety.js > /tmp/test.log 2>&1 || { cat /tmp/test.log; grep -v '^PASS' /tmp/test.log | head -8 | sed 's/^/::error::/'; exit 1; }
           cat /tmp/test.log
-      - name: Create icons if missing
+      - name: Add icons and fonts if missing
         run: |
-          if [ ! -f extension/icons/icon128.png ]; then
-            pip install pillow && python scripts/make_icons.py
+          if [ ! -f extension/icons/icon128.png ]; then pip install pillow && python scripts/make_icons.py; fi
+          if [ ! -f extension/fonts/manrope-latin.woff2 ]; then sh scripts/get_fonts.sh; fi
+          git add extension/icons extension/fonts
+          if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add extension/icons && git commit -m "chore: icons" && git push
+            git commit -m "chore: icons and fonts" && git push
           fi
       - name: Publish release
         run: |
