@@ -31,7 +31,7 @@ header.top{flex:none;padding:12px 14px 10px;background:var(--surface);border-bot
 .brand{display:flex;align-items:center;gap:8px;min-height:28px}
 .brand img{width:26px;height:26px}
 .brand b{margin-inline-end:auto;font-size:15px;font-weight:800;letter-spacing:-.01em}
-.wallet{padding:3px 11px;border-radius:99px;background:var(--surface2);font-weight:800}
+.wallet{direction:ltr;unicode-bidi:isolate;padding:3px 11px;border-radius:99px;background:var(--surface2);font-weight:800}
 .tag{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--surface2);color:var(--muted);font-size:10.5px;font-weight:800;white-space:nowrap}
 .tag.amber{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}
 nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin-top:11px;padding:3px;border-radius:12px;background:var(--bg)}
@@ -41,9 +41,9 @@ nav button[aria-current=page]{background:var(--surface2);color:var(--text);box-s
 nav em{position:absolute;top:-4px;inset-inline-end:2px;min-width:16px;padding:0 4px;border-radius:99px;background:var(--blue);color:#fff;font-style:normal;font-size:10px;font-weight:800;line-height:16px}
 nav em:empty{display:none}
 
-main{flex:1;min-height:0;overflow:hidden auto;padding:14px}
-.view{display:flex;flex-direction:column;gap:12px;min-height:100%}
-.stack{display:flex;flex-direction:column;gap:11px}
+main{flex:1;min-height:0;overflow:hidden auto;padding:11px 14px}
+.view{display:flex;flex-direction:column;gap:9px;min-height:100%}
+.stack{display:flex;flex-direction:column;gap:9px}
 
 /* controls */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-size:13px;font-weight:800;white-space:nowrap}
@@ -59,9 +59,9 @@ main{flex:1;min-height:0;overflow:hidden auto;padding:14px}
 .field{display:flex;flex-direction:column;gap:6px}
 .field>span{font-size:12px;font-weight:700;color:var(--muted)}
 .text{width:100%;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);font-size:14px;font-weight:800}
-.money{display:flex;align-items:center;gap:8px;height:52px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.money{display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .money:focus-within{border-color:var(--amber)}
-.money input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--amber);font-size:26px;font-weight:800}
+.money input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--amber);font-size:24px;font-weight:800}
 .money i{direction:ltr;font-style:normal;font-weight:800;color:var(--muted)}
 .stepper{display:flex;align-items:center;height:40px;width:max-content;border:1px solid var(--line);border-radius:10px;background:var(--surface);direction:ltr}
 .stepper button{width:34px;height:100%;border:0;background:none;color:var(--muted);font-size:18px;font-weight:700}
@@ -96,7 +96,7 @@ input.switch:checked::after{inset-inline-start:19px}
 .loading{margin:auto;color:var(--muted)}
 .notice{padding:14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
 .item-head{display:flex;align-items:center;gap:12px}
-.art{width:80px;height:80px;flex:none;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--surface);object-fit:contain}
+.art{width:68px;height:68px;flex:none;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface);object-fit:contain}
 .item-head h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .quotes{display:flex;align-items:flex-end;gap:16px;margin-top:7px}
 .quote b{display:block;direction:ltr;font-size:18px;font-weight:800;line-height:1.2;white-space:nowrap}
@@ -107,10 +107,10 @@ input.switch:checked::after{inset-inline-start:19px}
 .subtabs button[aria-selected=true]::after{content:"";position:absolute;right:0;bottom:-1px;left:0;height:2px;border-radius:2px;background:var(--blue)}
 
 /* where your limit sits among the listings */
-.meter{position:relative;height:26px;direction:ltr}
+.meter{position:relative;height:24px;direction:ltr}
 .meter #ticks{position:absolute;top:0;right:9px;bottom:0;left:9px}
-.meter #ticks i{position:absolute;top:6px;width:3px;height:14px;margin-left:-1.5px;border-radius:2px;background:var(--muted);opacity:.45}
-.meter #ticks i.hit{top:2px;height:22px;background:var(--green);opacity:1}
+.meter #ticks i{position:absolute;top:5px;width:3px;height:14px;margin-left:-1.5px;border-radius:2px;background:var(--muted);opacity:.45}
+.meter #ticks i.hit{top:1px;height:22px;background:var(--green);opacity:1}
 .meter input{position:absolute;inset:0;width:100%;appearance:none;background:none;cursor:pointer}
 .meter input::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:var(--line)}
 .meter input::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-7.5px;border:4px solid var(--amber);border-radius:50%;background:var(--surface)}

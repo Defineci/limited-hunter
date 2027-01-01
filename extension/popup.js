@@ -297,8 +297,8 @@ function renderMeter() {
   if (!base.length) return;
   const range = $("#range");
   const price = num($("#price").value);
-  const min = Math.max(1, Math.floor(Math.min(...base) * 0.6));
-  const max = Math.ceil(Math.max(item.rap || 0, item.lowest || 0, ...prices.slice(0, 6)) * 1.15);
+  const min = Math.max(1, Math.floor(Math.min(...base) * 0.88));
+  const max = Math.ceil(Math.max(item.rap || 0, item.lowest || 0, ...prices.slice(0, 6)) * 1.04);
   range.min = min;
   range.max = max;
   if (document.activeElement !== range) range.value = price || min;
@@ -361,7 +361,7 @@ async function refresh(loud) {
 }
 
 function chart(points, limit) {
-  const W = 340, H = 180, top = 8, bottom = 18;
+  const W = 340, H = 156, top = 8, bottom = 18;
   const values = points.map((pt) => pt[1]).concat(limit ? [limit] : []);
   let min = Math.min(...values), max = Math.max(...values);
   const pad = (max - min) * 0.1 || max * 0.1;

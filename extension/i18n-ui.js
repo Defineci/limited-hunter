@@ -1,5 +1,6 @@
 // Added texts. Same column order as i18n.js: en, tr, es, pt, fr, de, ru, id, zh, ar
 Object.assign(STR, {
+  resale: ["Resale profit after 30% fee: {v} R$","%30 kesintiyle satış kârı: {v} R$","Ganancia al revender (−30%): {v} R$","Lucro na revenda (−30%): {v} R$","Profit à la revente (−30 %) : {v} R$","Gewinn bei Verkauf (−30 %): {v} R$","Прибыль с продажи (−30%): {v} R$","Untung jual lagi (−30%): {v} R$","转售利润（扣30%）：{v} R$","ربح إعادة البيع (بعد 30%): {v} R$"],
   tabHome: ["Home","Ana menü","Inicio","Início","Accueil","Start","Главная","Beranda","主页","الرئيسية"],
   tabAuto: ["Auto-buy","Otomatik alım","Autocompra","Autocompra","Achat auto","Auto-Kauf","Автопокупка","Beli otomatis","自动购买","شراء تلقائي"],
   tabSellers: ["Resellers","Satıcılar","Revendedores","Revendedores","Revendeurs","Verkäufer","Продавцы","Penjual","卖家","البائعون"],
