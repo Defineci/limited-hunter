@@ -15,8 +15,9 @@ Bir Roblox limited ürününün fiyatını izleyen ve belirlediğin sınır içi
 
 ## Özellikler
 
-- Ürünün fiyat geçmişi, üzerinde senin sınırın ve en ucuz ilanlar.
-- Sorarak ya da otomatik alım, 1-50 adet.
+- Sınırın içinde otomatik alım, sorarak ya da sormadan, 1-50 adet.
+- Satıcısı ve seri numarasıyla en ucuz ilanlar. İstediğini elle alabilirsin.
+- Üzerinde sınırın çizili 30, 90 ya da 180 günlük fiyat grafiği.
 - İstekleri duraklatma, düzenleme, kaldırma. Alım geçmişi.
 - Robux harcamayan deneme modu, varsayılan olarak açık.
 - Türkçe dahil 10 dil.
@@ -47,55 +48,68 @@ Nasıl davrandığını öğrenene kadar **Deneme modu**nu açık bırak.
 
 ### 1. Bir limited aç
 
-roblox.com'da giriş yap, yeniden satılan bir limited ürünün sayfasını aç ve eklenti simgesine tıkla. En ucuz ve ortalama fiyatı, fiyat geçmişini ve en ucuz ilanları görürsün.
+roblox.com'da giriş yap, yeniden satılan bir limited ürünün sayfasını aç ve eklenti simgesine tıkla. Üstte en ucuz ve ortalama fiyat görünür. Altında üç sekme vardır: **Otomatik alım**, **Satıcılar** ve **Grafik**.
 
-<img src="docs/item-tr.png" width="392" alt="Ürün sayfası">
+### 2. Otomatik alımı kur
 
-### 2. Sınırını belirle
-
-1. **Adet başı en fazla** fiyatı yaz ya da kısayolu kullan (en ucuz, ortalama −%10, ortalama −%20).
+1. **Adet başı en fazla** fiyatı yaz, çubuğu sürükle ya da kısayolu kullan (en ucuz, ortalama −%10, ortalama −%20).
 2. **Adet** seç.
-3. **Önce bana sor** ya da **Sormadan al** seçeneğini işaretle.
+3. **İlan bulununca** altında **Önce bana sor** ya da **Sormadan al** seç.
 4. **1 adet al** ya da **N adet al** düğmesine bas.
+
+<img src="docs/item-tr.png" width="400" alt="Otomatik alım sekmesi">
 
 ### 3. İsteği onayla
 
 Özet, en fazla ne kadar harcanabileceğini gösterir ve örneğin sınırın ortalamanın çok üstündeyse ya da bakiyen yetmeyebilecekse uyarır. Otomatik modda ayrıca bir kutuyu işaretlemen gerekir.
 
-<img src="docs/confirm-request-tr.png" width="392" alt="İsteği onaylama">
+<img src="docs/confirm-request-tr.png" width="400" alt="İsteği onaylama">
 
 ### 4. Uygun ilanı bekle
 
-**Önce bana sor** modunda, sınırına uyan bir ilan çıkınca küçük bir pencere açılır. **Al** ya da **Geç** için 45 saniyen vardır. Geçtiğin ilan tekrar sunulmaz; yanıtlamadığın ilan 2 dakika bekletilir.
+**Önce bana sor** modunda, sınırına uyan bir ilan çıkınca fiyatı ve satıcıyı gösteren küçük bir pencere açılır. **Al** ya da **Geç** için 45 saniyen vardır. Geçtiğin ilan tekrar sunulmaz; yanıtlamadığın ilan 2 dakika bekletilir.
 
 <img src="docs/ask-window-tr.png" width="380" alt="Alım onay penceresi">
 
 ### 5. İsteklerini yönet
 
-**Ana menü** sekmesi isteklerini listeler. Her birinde **Duraklat**, **Devam et**, **Düzenle**, **Kaldır** ya da altta **Tüm istekleri iptal et** kullanabilirsin. Alınanlar **Geçmiş** sekmesindedir.
+**Ana menü** sekmesi isteklerini listeler. Her karttaki simgeler isteği duraklatır, düzenler ya da kaldırır; durdurulan istekte **Devam et**, bekleyende **Onay penceresini aç** düğmesi olur. **Tüm istekleri iptal et** hepsini kaldırır. **Geçmiş** sekmesi alınanları ve toplam harcamayı gösterir.
 
-<img src="docs/requests-tr.png" width="392" alt="Açık istekler">
+<img src="docs/requests-tr.png" width="400" alt="Açık istekler">
 
 Tarayıcıyı kapatınca istekler iptal olur.
 
+### Tek bir ilanı elle al
+
+**Satıcılar** sekmesinde bir ilanın yanındaki **Satın al**'a bas ve onayla. Yalnızca hâlâ aynı kopya aynı fiyattaysa alınır ve açık isteğine sayılmaz. Deneme modu burada da geçerlidir.
+
+<img src="docs/sellers-tr.png" width="400" alt="Satıcılar sekmesi">
+
+### Fiyat grafiği
+
+**Grafik** sekmesi 30, 90 ya da 180 günü en düşük, en yüksek ve ortalama fiyatla gösterir. Kesik çizgi senin sınırındır. Tek bir günü okumak için grafiğin üzerine gel.
+
+<img src="docs/chart-tr.png" width="400" alt="Grafik sekmesi">
+
 ## Ayarlar
 
-<img src="docs/settings-tr.png" width="392" alt="Ayarlar">
+<img src="docs/settings-tr.png" width="400" alt="Ayarlar">
 
 | Ayar | Ne yapar |
 |---|---|
 | Dil | Tarayıcı dilini izler ya da 10 dilden biri. |
-| Deneme modu | Robux harcamadan ne alınacağını gösterir. Sonradan açtığın isteklere uygulanır. |
+| Deneme modu | Robux harcamadan ne alınacağını gösterir. Sonradan açtığın isteklere ve elle alıma uygulanır. |
 | Bakiyede hep kalsın (R$) | Hiçbir alım bakiyeni bunun altına indirmez. |
 | Arama aralığı (saniye) | İlanlar kaç saniyede bir okunsun, 1-25 (varsayılan 2). Kısa aralık Roblox'un istek sınırına takılabilir. |
 | Ses | Onay penceresi açılınca ses çalar. |
 
-Gerçek alım için **Deneme modu**nu kapatıp onayla. Yalnızca yeni istekler etkilenir.
+Gerçek alım için **Deneme modu**nu kapatıp onayla. Açık istekler oluşturuldukları modda kalır.
 
 ## Güvenlik kuralları
 
-- Sınırının üstünde hiçbir şey alınmaz, istediğin adetten fazlası alınmaz.
+- Bir istek sınırının üstünde ödeme yapmaz, istediğin adetten fazlasını almaz.
 - İstek için otomatiği seçmediysen her alımdan önce sorulur.
+- Elle alınan ilan hâlâ aynı kopya ve aynı fiyatta olmalıdır.
 - Sonucu belli olmayan bir alım alınmış sayılır ve istek durur.
 - Doğrulama (2 adımlı ya da captcha), oturumun kapanması ya da hesap değişikliği isteği durdurur.
 - 3 başarısız alımdan sonra ya da bakiye yetmediğinde istek durur.
@@ -123,4 +137,4 @@ Windows kurulumunda bir zamanlanmış görev (`LimitedHunterUpdate`) 10 dakikada
 
 ## Geliştiriciler için
 
-Robux harcayan tek kod `extension/background.js` içindeki `doBuy()` işlevidir. Testler: `node test/safety.js`. Sürüm çıkarmak için `extension/manifest.json` içindeki `version` değerini yükseltip `main`'e gönder.
+Robux yalnızca `extension/background.js` içindeki `doBuy()` (istekler) ve `buyNow()` (elle alınan ilan) ile harcanır. Testler: `node test/safety.js`. Sürüm çıkarmak için `extension/manifest.json` içindeki `version` değerini yükseltip `main`'e gönder.
