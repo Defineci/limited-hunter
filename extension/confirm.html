@@ -6,23 +6,30 @@
 <link rel="stylesheet" href="ui.css">
 </head>
 <body class="confirm">
-<header>
-  <img src="icons/icon48.png" alt="">
-  <b data-t="cTitle"></b>
-  <span id="dry" class="badge" data-t="dryBadge" hidden></span>
+<header class="top">
+  <div class="brand">
+    <img src="icons/icon48.png" alt="">
+    <b data-t="cTitle"></b>
+    <span id="dry" class="tag amber" data-t="dryBadge" hidden></span>
+  </div>
 </header>
 <main>
-  <span class="scope"><img id="img" alt=""></span>
+  <img id="img" class="art" alt="">
   <h1 id="name"></h1>
-  <div id="price" class="price num"></div>
-  <p id="vs"></p>
-  <p id="detail" class="muted"></p>
-  <progress id="left" max="45" value="45"></progress>
-  <p id="msg" class="warn" role="alert"></p>
-  <button type="button" id="yes" class="buy" disabled></button>
-  <button type="button" id="no" data-t="cSkip"></button>
+  <div id="price" class="big"></div>
+  <span id="vs" class="delta" hidden></span>
+  <div class="offer">
+    <img id="avatar" class="avatar" alt="">
+    <div class="grow"><b id="seller"></b><small id="serial"></small></div>
+  </div>
+  <small id="detail"></small>
+  <div class="countdown"><i id="left"></i></div>
+  <p id="msg" class="red" role="alert"></p>
+  <button type="button" id="yes" class="btn buy" disabled></button>
+  <button type="button" id="no" class="btn" data-t="cSkip"></button>
 </main>
 <script src="i18n.js"></script>
+<script src="i18n-ui.js"></script>
 <script src="confirm.js"></script>
 </body>
 </html>

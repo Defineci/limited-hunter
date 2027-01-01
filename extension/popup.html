@@ -5,92 +5,105 @@
 <title>Limited Hunter</title>
 <link rel="stylesheet" href="ui.css">
 </head>
-<body>
-<header>
-  <img src="icons/icon48.png" alt="">
-  <b>Limited Hunter</b>
-  <span id="dry" class="badge" data-t="dryBadge" hidden></span>
-  <span id="robux" class="robux num" hidden></span>
+<body class="popup">
+<header class="top">
+  <div class="brand">
+    <img src="icons/icon48.png" alt="">
+    <b>Limited Hunter</b>
+    <span id="dry" class="tag amber" data-t="dryBadge" hidden></span>
+    <span id="robux" class="wallet" hidden></span>
+  </div>
+  <nav>
+    <button type="button" data-view="home">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M6 10v10h12V10"/></svg>
+      <span data-t="tabHome"></span><em id="count"></em>
+    </button>
+    <button type="button" data-view="item">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>
+      <span data-t="tabItem"></span>
+    </button>
+    <button type="button" data-view="hist">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>
+      <span data-t="tabHist"></span>
+    </button>
+    <button type="button" data-view="set">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+      <span data-t="settings"></span>
+    </button>
+  </nav>
 </header>
-<nav>
-  <button type="button" data-view="home">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M6 10v10h12V10"/></svg>
-    <span data-t="tabHome"></span><em id="count"></em>
-  </button>
-  <button type="button" data-view="item">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>
-    <span data-t="tabItem"></span>
-  </button>
-  <button type="button" data-view="hist">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>
-    <span data-t="tabHist"></span>
-  </button>
-  <button type="button" data-view="set">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
-    <span data-t="settings"></span>
-  </button>
-</nav>
-<main>
-  <div id="update" class="card stack" hidden></div>
-  <p id="msg" class="card warn" role="alert" hidden></p>
 
-  <section id="v-home" class="stack">
+<main id="main">
+  <div id="update" class="banner" hidden></div>
+
+  <section id="v-home" class="view">
     <div id="list" class="stack"></div>
-    <button type="button" id="stopAll" class="stop" data-t="stopAll" hidden></button>
-    <small data-t="closeNote"></small>
-  </section>
-
-  <section id="v-item" class="stack" hidden>
-    <p id="loading" class="card muted" data-t="loading"></p>
-    <div id="mine" class="stack"></div>
-    <div id="product" class="stack"></div>
-    <form id="form" class="card stack" novalidate hidden>
-      <label><span data-t="maxPrice"></span>
-        <span class="money"><input id="price" inputmode="numeric" autocomplete="off" maxlength="13"><i>R$</i></span>
-      </label>
-      <div id="chips" class="chips"></div>
-      <div class="split">
-        <span class="muted" data-t="qty"></span>
-        <span class="stepper">
-          <button type="button" data-step="-1">−</button>
-          <input id="qty" inputmode="numeric" maxlength="2" value="1">
-          <button type="button" data-step="1">+</button>
-        </span>
-      </div>
-      <div class="seg">
-        <label><input type="radio" name="mode" value="ask" checked><span data-t="askMode"></span></label>
-        <label><input type="radio" name="mode" value="auto"><span data-t="autoMode"></span></label>
-      </div>
-      <div class="split total"><span class="muted" data-t="maxTotal"></span><b id="total" class="num">–</b></div>
-      <small id="resale"></small>
-      <div class="actions">
-        <button type="button" id="one" data-t="buyOne"></button>
-        <button type="submit" id="many" class="buy"></button>
-      </div>
-    </form>
-    <div id="listings" class="card rows" hidden></div>
-  </section>
-
-  <section id="v-hist" class="stack" hidden></section>
-
-  <section id="v-set" class="card stack" hidden>
-    <label><span data-t="language"></span><select id="lang"></select></label>
-    <label class="switch">
-      <span><b data-t="dryBadge"></b><small data-t="dryHelp"></small></span>
-      <input type="checkbox" id="dryRun">
-    </label>
-    <label><span data-t="reserve"></span><input id="reserve" inputmode="numeric" maxlength="12"></label>
-    <label><span data-t="interval"></span><input id="interval" type="number" min="1" max="25"></label>
-    <label class="switch"><span data-t="sound"></span><input type="checkbox" id="sound"></label>
-    <div class="split">
-      <span id="ver" class="muted"></span>
-      <button type="button" id="check" data-t="checkUpd"></button>
+    <div id="homeFoot" class="foot" hidden>
+      <button type="button" id="stopAll" class="link danger" data-t="stopAll"></button>
+      <small data-t="closeNote"></small>
     </div>
-    <small id="updState"></small>
+  </section>
+
+  <section id="v-item" class="view" hidden>
+    <p id="loading" class="loading" data-t="loading"></p>
+    <div id="itemHead"></div>
+    <div id="subtabs" class="subtabs" role="tablist" hidden>
+      <button type="button" role="tab" data-tab="auto" data-t="tabAuto"></button>
+      <button type="button" role="tab" data-tab="sellers" data-t="tabSellers"></button>
+      <button type="button" role="tab" data-tab="chart" data-t="tabChart"></button>
+    </div>
+    <div id="p-auto" class="stack" hidden>
+      <div id="mine" class="stack"></div>
+      <form id="form" class="stack" novalidate hidden>
+        <label class="field">
+          <span data-t="maxPrice"></span>
+          <span class="money"><input id="price" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="0"><i>R$</i></span>
+        </label>
+        <div class="meter"><div id="ticks"></div><input id="range" type="range" step="1"></div>
+        <small id="match"></small>
+        <div id="chips" class="chips"></div>
+        <div class="pair">
+          <div class="field"><span data-t="qty"></span><div id="qtyBox"></div></div>
+          <div class="field grow"><span data-t="whenFound"></span><div id="modeBox"></div></div>
+        </div>
+        <div class="summary">
+          <div class="grow"><span data-t="maxTotal"></span><small id="resale"></small></div>
+          <b id="total"></b>
+        </div>
+        <div class="actions">
+          <button type="button" id="one" class="btn" data-t="buyOne"></button>
+          <button type="submit" id="many" class="btn buy"></button>
+        </div>
+      </form>
+    </div>
+    <div id="p-sellers" class="stack" hidden></div>
+    <div id="p-chart" class="stack" hidden></div>
+  </section>
+
+  <section id="v-hist" class="view" hidden></section>
+
+  <section id="v-set" class="view" hidden>
+    <div class="settings">
+      <div class="set-row col"><span data-t="language"></span><div id="langBox"></div></div>
+      <label class="set-row">
+        <span><span data-t="dryBadge"></span><small data-t="dryHelp"></small></span>
+        <input type="checkbox" class="switch" id="dryRun">
+      </label>
+      <label class="set-row"><span data-t="reserve"></span><input id="reserve" class="text" inputmode="numeric" maxlength="12"></label>
+      <div class="set-row"><span data-t="interval"></span><div id="intervalBox"></div></div>
+      <label class="set-row"><span data-t="sound"></span><input type="checkbox" class="switch" id="sound"></label>
+      <div class="set-row">
+        <span><span id="ver"></span><small id="updState"></small></span>
+        <button type="button" class="btn small" id="check" data-t="checkUpd"></button>
+      </div>
+    </div>
   </section>
 </main>
-<div id="sheet" hidden></div>
+
+<div id="toast" role="status" hidden></div>
+<div id="modal" hidden></div>
 <script src="i18n.js"></script>
+<script src="i18n-ui.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>
