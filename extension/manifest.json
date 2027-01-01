@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Limited Hunter",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Watches Roblox limited prices and buys within your limit, with your approval.",
   "minimum_chrome_version": "120",
   "permissions": ["storage", "alarms", "notifications", "declarativeNetRequestWithHostAccess"],
