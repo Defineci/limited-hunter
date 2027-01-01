@@ -1,0 +1,54 @@
+name: Promote dev to main (one-off)
+on:
+  push:
+    branches: [dev]
+    paths: [".github/workflows/promote.yml"]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: dev
+          fetch-depth: 0
+      - name: Layout fixes found in browser testing
+        run: |
+          python3 - <<'EOF'
+          def sub(f,a,b):
+              s=open(f,encoding="utf-8").read(); assert s.count(a)==1,(f,a); open(f,"w",encoding="utf-8").write(s.replace(a,b))
+          u="extension/ui.css"
+          sub(u,".wallet{padding:3px 11px;",".wallet{direction:ltr;unicode-bidi:isolate;padding:3px 11px;")
+          sub(u,"main{flex:1;min-height:0;overflow:hidden auto;padding:14px}",  "main{flex:1;min-height:0;overflow:hidden auto;padding:11px 14px}")
+          sub(u,".view{display:flex;flex-direction:column;gap:12px;min-height:100%}",".view{display:flex;flex-direction:column;gap:9px;min-height:100%}")
+          sub(u,".stack{display:flex;flex-direction:column;gap:11px}",".stack{display:flex;flex-direction:column;gap:9px}")
+          sub(u,".art{width:80px;height:80px;flex:none;padding:5px;border:1px solid var(--line);border-radius:14px;",".art{width:68px;height:68px;flex:none;padding:4px;border:1px solid var(--line);border-radius:12px;")
+          sub(u,"gap:8px;height:52px;padding:0 14px;","gap:8px;height:48px;padding:0 14px;")
+          sub(u,"color:var(--amber);font-size:26px;","color:var(--amber);font-size:24px;")
+          sub(u,".meter{position:relative;height:26px;direction:ltr}",".meter{position:relative;height:24px;direction:ltr}")
+          sub(u,".meter #ticks i{position:absolute;top:6px;",".meter #ticks i{position:absolute;top:5px;")
+          sub(u,".meter #ticks i.hit{top:2px;height:22px;",".meter #ticks i.hit{top:1px;height:22px;")
+          p="extension/popup.js"
+          sub(p,"const min = Math.max(1, Math.floor(Math.min(...base) * 0.6));","const min = Math.max(1, Math.floor(Math.min(...base) * 0.88));")
+          sub(p,"const max = Math.ceil(Math.max(item.rap || 0, item.lowest || 0, ...prices.slice(0, 6)) * 1.15);","const max = Math.ceil(Math.max(item.rap || 0, item.lowest || 0, ...prices.slice(0, 6)) * 1.04);")
+          sub(p,"const W = 340, H = 180, top = 8, bottom = 18;","const W = 340, H = 156, top = 8, bottom = 18;")
+          i="extension/i18n-ui.js"
+          sub(i,"Object.assign(STR, {\n",'''Object.assign(STR, {
+            resale: ["Resale profit after 30% fee: {v} R$","%30 kesintiyle satış kârı: {v} R$","Ganancia al revender (−30%): {v} R$","Lucro na revenda (−30%): {v} R$","Profit à la revente (−30 %) : {v} R$","Gewinn bei Verkauf (−30 %): {v} R$","Прибыль с продажи (−30%): {v} R$","Untung jual lagi (−30%): {v} R$","转售利润（扣30%）：{v} R$","ربح إعادة البيع (بعد 30%): {v} R$"],
+          ''')
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "fix: the item page fits the popup, shorter resale line, wider price bar"
+          git push origin dev
+      - name: Copy to main and release
+        run: |
+          git checkout main
+          git checkout dev -- . ':(exclude).github'
+          git commit -m "Limited Hunter 1.1.0: new design and buy button"
+          git push origin main
+          gh workflow run release.yml --ref main
