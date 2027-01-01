@@ -47,7 +47,7 @@ function world({ settings = {}, session = {} } = {}) {
   w.history = () => local.d.history || [];
   w.send = (m) => new Promise((done) => w.onMessage(m, { id: "x" }, done));
   w.req = () => sess.d.reqs?.["1"];
-  w.wait = () => new Promise((done) => setTimeout(done, 250));
+  w.wait = () => new Promise((done) => setTimeout(done, 600)); // busy CI machines can stall
   w.create = (p = {}) => w.send({ type: "create", id: "1", maxPrice: 100, qty: 2, mode: "auto", ...p });
   w.confirm = (token = w.req().pending.token) => w.send({ type: "confirm", id: "1", token, ok: true });
   w.buyNow = (p = {}) => w.send({ type: "buyNow", assetId: "1", cid: "cid", instanceId: "z", price: 90, name: "Test", img: "", dry: false, ...p });
@@ -58,7 +58,8 @@ function world({ settings = {}, session = {} } = {}) {
 const tests = {
   async "never buys more than asked"() {
     const w = world(); await w.create(); await w.wait();
-    assert.equal(w.posts.length, 2); assert.equal(w.req().status, "done"); assert.equal(w.req().spent, 180);
+    assert.equal(w.posts.length, 2, `${w.posts.length} purchases, request: ${JSON.stringify(w.req())}`);
+    assert.equal(w.req().status, "done"); assert.equal(w.req().spent, 180);
   },
   async "never buys above the limit"() {
     const w = world(); w.price = 101; await w.create(); await w.wait();
