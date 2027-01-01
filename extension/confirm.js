@@ -1,8 +1,6 @@
-// The window that asks before a purchase. STR, t, fmt, lang and loadLang come from i18n.js
+// The window that asks before a purchase. STR, t, fmt, lang and loadLang come from i18n.js and i18n-ui.js
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
-// Arabic is right-to-left: keep "95 R$" from being shown as "$R 95".
-for (const row of Object.values(STR)) row[9] = row[9].replace(/(\{\w+\} )?R\$/g, "\u2066$&\u2069");
 
 (async () => {
   await loadLang();
@@ -20,27 +18,37 @@ for (const row of Object.values(STR)) row[9] = row[9].replace(/(\{\w+\} )?R\$/g,
     $("#no").textContent = t("cClose");
     $("#no").onclick = () => window.close();
   };
-  if (!r || r.pending?.token !== q.get("t")) return closeOnly({ k: "cExpired" });
+  if (!r || r.pending?.token !== q.get("t")) {
+    for (const s of [".offer", ".countdown", "#img", "#price"]) $(s).hidden = true;
+    return closeOnly({ k: "cExpired" });
+  }
 
   const { offer, expires } = r.pending;
+  const sellerId = offer.seller.sellerId;
   $("#img").src = r.img || "icons/icon128.png";
   $("#name").textContent = r.name;
   $("#price").textContent = fmt(offer.price) + " R$";
   if (r.rap) {
     const diff = Math.round((offer.price / r.rap - 1) * 100);
     $("#vs").textContent = t("vsAvg", { n: (diff > 0 ? "+" : "") + diff }).replace(/%([+-])/, "$1%"); // Turkish: -%24
-    $("#vs").className = diff <= 0 ? "good" : "warn";
+    $("#vs").className = "delta " + (diff <= 0 ? "green" : "red");
+    $("#vs").hidden = false;
   }
-  $("#detail").textContent = t("cDetail", { n: r.bought + 1, q: r.qty, price: fmt(r.maxPrice) }) + (offer.serialNumber ? ` #${offer.serialNumber}` : "");
+  $("#seller").textContent = String(offer.seller.name || sellerId);
+  $("#serial").textContent = offer.serialNumber ? t("serial", { n: offer.serialNumber }) : t("noSerial");
+  $("#detail").textContent = t("cDetail", { n: r.bought + 1, q: r.qty, price: fmt(r.maxPrice) });
+  chrome.runtime.sendMessage({ type: "avatars", ids: [sellerId] }).then((res) => {
+    if (res?.urls?.[sellerId]) $("#avatar").src = res.urls[sellerId];
+  });
   $("#dry").hidden = !r.dry;
   $("#yes").textContent = t("cBuy", { price: fmt(offer.price) });
   // Short delay against accidental clicks. The Buy button never gets focus, so Enter cannot buy by itself.
   setTimeout(() => { $("#yes").disabled = false; }, 400);
 
   const tick = () => {
-    const seconds = (expires - Date.now()) / 1000;
-    $("#left").value = seconds;
-    if (seconds <= 0) window.close();
+    const ms = expires - Date.now();
+    $("#left").style.width = Math.max(0, ms / 450) + "%"; // the offer lasts 45 s
+    if (ms <= 0) window.close();
   };
   const timer = setInterval(tick, 250);
   tick();
